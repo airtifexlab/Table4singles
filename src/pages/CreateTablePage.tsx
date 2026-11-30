@@ -35,7 +35,8 @@ export function CreateTablePage({ onNavigate, onAuthClick }: CreateTablePageProp
 
   const locationLabel = zone === 'custom' ? customZone : t(`createTable.zone.${zone}`)
 
-  const canSubmit = availableFrom && maxSeats >= 2 && (zone !== 'custom' || customZone.trim().length > 0) && (!isSpecial || (guestName.trim().length > 0 && Number(guestPrice) > 0))
+  const subscribed = !!profile?.is_admin || ['active', 'trialing'].includes(profile?.subscription_status ?? '')
+  const canSubmit = subscribed && availableFrom && maxSeats >= 2 && (zone !== 'custom' || customZone.trim().length > 0) && (!isSpecial || (guestName.trim().length > 0 && Number(guestPrice) > 0))
 
   const handleSubmit = async () => {
     if (!user || !profile) return
@@ -68,7 +69,7 @@ export function CreateTablePage({ onNavigate, onAuthClick }: CreateTablePageProp
 
     setLoading(false)
     if (!err) setSuccess(true)
-    else setError(err.message)
+    else setError(err.message.includes('SUBSCRIPTION_REQUIRED') ? t('createTable.subscriptionRequired') : err.message)
   }
 
   function resetForm() {
@@ -135,6 +136,13 @@ export function CreateTablePage({ onNavigate, onAuthClick }: CreateTablePageProp
         />
 
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 space-y-6">
+
+          {!subscribed && (
+            <div className="flex flex-wrap items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-4 py-3">
+              <p className="flex-1 min-w-[12rem] text-sm text-amber-800 dark:text-amber-300">{t('createTable.subscriptionRequired')}</p>
+              <button type="button" onClick={() => onNavigate('subscription')} className="px-4 py-2 bg-[#129a93] text-white rounded-lg text-sm font-semibold hover:bg-[#0b7f79] transition-colors">{t('createTable.goSubscribe')}</button>
+            </div>
+          )}
 
           {/* Disponibilidad */}
           <div>

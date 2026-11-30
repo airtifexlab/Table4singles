@@ -75,9 +75,8 @@ serve(async (req) => {
 
     const origin = req.headers.get('origin') || 'https://www.table4singles.online'
 
-    // Aplicar cupón promocional a restaurantes que suscriben por primera vez
-    const isNewSubscriber = !profile?.subscription_status || profile.subscription_status === 'inactive'
-    const discounts = isNewSubscriber ? [{ coupon: 'PROMO_LAUNCH_3M' }] : []
+    // Sin cupones ni periodos gratis: los restaurantes pagan 10 €/mes desde el principio.
+    const discounts: { coupon: string }[] = []
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       customer: customerId,
@@ -89,9 +88,7 @@ serve(async (req) => {
             currency: 'eur',
             product_data: {
               name: 'Table4Singles — Plan Restaurante',
-              description: isNewSubscriber
-                ? 'Oferta lanzamiento: 10€ los primeros 3 meses, luego 10€/mes'
-                : 'Acceso completo a la plataforma: gestión de mesas, reservas y comensales',
+              description: 'Acceso completo a la plataforma: gestión de mesas, reservas y comensales',
             },
             unit_amount: 1000, // 10€ en céntimos
             recurring: { interval: 'month' },

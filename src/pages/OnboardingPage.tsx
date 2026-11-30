@@ -194,6 +194,9 @@ export function OnboardingPage({ onNavigate }: { onNavigate: (page: string, id?:
     if (pendingTable) {
       localStorage.removeItem('t4s_invite_table')
       onNavigate('table-detail', pendingTable)
+    } else if (isRestaurant) {
+      // Los restaurantes pagan 10 €/mes desde el principio: el primer paso tras el alta es activar la suscripción
+      onNavigate('subscription')
     } else {
       onNavigate('browse')
     }
